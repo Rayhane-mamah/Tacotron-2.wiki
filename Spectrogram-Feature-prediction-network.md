@@ -243,7 +243,7 @@ In this section, we cover the details of the Tacotron-2 decoder, explain how Att
 <img src="https://preview.ibb.co/i6dCn7/Tacotron_2_working_decoder.png"/>
 </p>
 
-A decoding step starts with feeding the previous output spectrogram frame (during synthesis) or the ground truth of the previous spectrogram frame (during training). In the previous chart, **synthesize** specific actions are in **blue** while **training** specific actions are in **red**.
+A decoding step starts with feeding the previous output spectrogram frame (during synthesis) or the ground truth of the previous spectrogram frame (during training) to the Pre-Net layers. In the previous chart, **synthesize** specific actions are in **blue** while **training** specific actions are in **red**.
 
 The outputs of the prenet are then concatenated to the context vector computed in the previous decoding step, and the whole is fed as input to the RNN decoder. This is usually called **"input feeding"**. We will come back on that in a moment.
 
