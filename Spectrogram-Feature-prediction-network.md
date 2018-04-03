@@ -322,7 +322,7 @@ We also apply an L2 regularization with a weight of <a href="https://www.codecog
 
 where <a href="https://www.codecogs.com/eqnedit.php?latex=\lambda" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\lambda" title="\lambda" /></a> is the regularization weight and p is the total number of weights in the network (filters are considered weights). Note that we don't regularize biases.
 
-We minimize this loss using the [Adam optimizer](https://www.tensorflow.org/api_docs/python/tf/train/AdamOptimizer) to update the network parameters with the same parameters described in the [T2 paper](https://arxiv.org/pdf/1712.05884.pdf).
+We minimize this loss using the [Adam optimizer](https://www.tensorflow.org/api_docs/python/tf/train/AdamOptimizer) to update the network parameters with the same training hyper-parameters described in the [T2 paper](https://arxiv.org/pdf/1712.05884.pdf).
 
 Information about the data distribution can be found in the [data preprocessing page](https://github.com/Rayhane-mamah/Tacotron-2/wiki/Data-Preprocessing).
 
