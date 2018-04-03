@@ -304,8 +304,29 @@ Finally, to get the **final features** of the **Spectrogram prediction network**
 <a href="https://www.codecogs.com/eqnedit.php?latex=y_{final}&space;=&space;y&space;&plus;&space;y_{r}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?y_{final}&space;=&space;y&space;&plus;&space;y_{r}" title="y_{final} = y + y_{r}" /></a>
 </p>
 
+## **Training:**
 
-## **References:**
+In order to train the model, we use the summed mean squared error (MSE) from before and after the post-net to aid convergence. i.e: We minimize the following loss:
+
+<p align="center">
+<a href="https://www.codecogs.com/eqnedit.php?latex=\epsilon&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\epsilon&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}" title="\epsilon = \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{i})^{2} + \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{final, i})^{2}" /></a>
+</p>
+
+where n is the number of samples in the batch.
+
+We also apply an L2 regularization with a weight of <a href="https://www.codecogs.com/eqnedit.php?latex=10^{-6}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?10^{-6}" title="10^{-6}" /></a> which makes the final loss function:
+
+<p align="center">
+<a href="https://www.codecogs.com/eqnedit.php?latex=loss&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}&space;&plus;&space;\lambda&space;\sum_{j=1}^{p}w_{j}^2" target="_blank"><img src="https://latex.codecogs.com/gif.latex?loss&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}&space;&plus;&space;\lambda&space;\sum_{j=1}^{p}w_{j}^2" title="loss = \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{i})^{2} + \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{final, i})^{2} + \lambda \sum_{j=1}^{p}w_{j}^2" /></a>
+</p>
+
+where <a href="https://www.codecogs.com/eqnedit.php?latex=\lambda" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\lambda" title="\lambda" /></a> is the regularization weight and p is the total number of weights in the network (filters are considered weights). Note that we don't regularize biases.
+
+We minimize this loss using the [Adam optimizer](https://www.tensorflow.org/api_docs/python/tf/train/AdamOptimizer) to update the network parameters with the same parameters described in the [T2 paper](https://arxiv.org/pdf/1712.05884.pdf).
+
+Information about the data distribution can be found in the [data preprocessing page](https://github.com/Rayhane-mamah/Tacotron-2/wiki/Data-Preprocessing).
+
+## **References and resources:**
 - [Tensorflow Tutorial](https://github.com/tensorflow/nmt/#background-on-the-attention-mechanism)
 - [Pytorch attention tutorial](https://github.com/spro/practical-pytorch/blob/master/seq2seq-translation/seq2seq-translation.ipynb)
 - [Bahdanau et Al. (2015)](https://arxiv.org/pdf/1409.0473.pdf)
