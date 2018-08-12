@@ -144,7 +144,7 @@ As suggested by the name, we compute soft alignments between decoder outputs and
 <a href="https://www.codecogs.com/eqnedit.php?latex=\alpha_{ij}&space;=&space;\frac{exp(e_{ij})}{\sum_{k=1}^{T_{x}}exp(e_{ik})}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\alpha_{ij}&space;=&space;\frac{exp(e_{ij})}{\sum_{k=1}^{T_{x}}exp(e_{ik})}" title="\alpha_{ij} = \frac{exp(e_{ij})}{\sum_{k=1}^{T_{x}}exp(e_{ik})}" /></a>
 </p>
 
-where <a href="https://www.codecogs.com/eqnedit.php?latex=e_{ij}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?e_{ij}" title="e_{ij}" /></a> is a score usually called **energy**. The computation of this energy also differs between Bahdanau and Luong works, and event between different types of attention (**content-based**, **location-based** and **hybrid** attention).
+where <a href="https://www.codecogs.com/eqnedit.php?latex=e_{ij}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?e_{ij}" title="e_{ij}" /></a> is a score usually called **energy**. The computation of this energy also differs between Bahdanau and Luong works, and even between different types of attention (**content-based**, **location-based** and **hybrid** attention).
 
 Let's start with the most basic one, the content-based attention:
 
