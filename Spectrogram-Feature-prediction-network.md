@@ -23,16 +23,17 @@ Due to the limited amount of compressed information the encoder can store in a f
 
 ## **Encoder:**
 
-In Tacotron-2, the encoder maps an input sentence **X = {X1, X2, ..., XTx}** to a series of annotations also called **encoder hidden states H = {H1, H2, ..., HTx}**. Note that both sequences have the exact same length. i.e: The encoder outputs a series of annotations, where each annotation Hi contains information about the equivalent Xi token in input sequence X with respect to its neighboring tokens Xj (j <> i).
+In Tacotron-2, the encoder maps an input sentence <a href="https://www.codecogs.com/eqnedit.php?latex=X&space;=&space;\{X_1,&space;X_2,&space;...,&space;X_{T_x}\}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?X&space;=&space;\{X_1,&space;X_2,&space;...,&space;X_{T_x}\}" title="X = \{X_1, X_2, ..., X_{T_x}\}" /></a> to a series of annotations also called **encoder hidden states** <a href="https://www.codecogs.com/eqnedit.php?latex=H&space;=&space;\{H_1,&space;H_2,&space;...,&space;H_{T_x}\}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?H&space;=&space;\{H_1,&space;H_2,&space;...,&space;H_{T_x}\}" title="H = \{H_1, H_2, ..., H_{T_x}\}" /></a>. Note that both sequences have the exact same length. i.e: The encoder outputs a series of annotations, where each annotation <a href="https://www.codecogs.com/eqnedit.php?latex=H_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?H_i" title="H_i" /></a> contains information about the equivalent <a href="https://www.codecogs.com/eqnedit.php?latex=X_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?X_i" title="X_i" /></a> token in input sequence <a href="https://www.codecogs.com/eqnedit.php?latex=X" target="_blank"><img src="https://latex.codecogs.com/gif.latex?X" title="X" /></a> with respect to its neighboring tokens <a href="https://www.codecogs.com/eqnedit.php?latex=X_j;&space;\forall&space;j\neq&space;i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?X_j;&space;\forall&space;j\neq&space;i" title="X_j; \forall j\neq i" /></a>.
 
-In T2, each input token Xi is equivalent to a character. T2 encoder is a block of 3 Convolutional Layers followed by a bi-directional LSTM layer.
-Just like for image processing, convolutional layers are useful to represent local correlations between inputs (local correlations between characters for our case). The use of these convolutional layers gives T2 give the model a long-term context like N-grams. For example, consider these words: **Floor and Flour**.
+In T2, each input token <a href="https://www.codecogs.com/eqnedit.php?latex=X_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?X_i" title="X_i" /></a> is equivalent to a character. T2 encoder is a block of 3 Convolutional Layers followed by a bi-directional LSTM layer.
+Just like for image processing, convolutional layers are useful to represent local correlations between inputs (local correlations between characters for our case) by extracting **feature maps** useful for RNN modeling of sequences.i.e: The use of these convolutional layers gives T2 gives the model a long-term context like N-grams. For example, consider these words: **Floor and Flour**.
+
 Despite having the same first letters, Floor and Flour are pronounced very differently, and in order to pronounce them correctly, we humans take into consideration the **u** in Flour. At this point, one might say that using an RNN should be enough to capture such details since RNN have proved to be effective at capturing time correlation in data. This is probably True for small-range correlations since it's in practice a little hard to capture long term dependency.
-The use of convolutions also makes the model more robust to words with silent characters (e.g: "k" in "know" or "d"d in "django". I had to do this one, I just had to :p).
+The use of convolutions also makes the model more robust to words with silent characters (e.g: "k" in "know" or "d" in "django". I had to do this one, I just had to :) ).
 
-In order to capture a longer-term context, instead of directly feeding the embedded characters to some RNN, we first extract N-grams using convolutional layers and feed the output features to a RNN. By feeding n-grams to the RNN, T2 encoder is able to better capture the long term dependency between characters of input sequence.
+In order to capture a longer-term context, instead of directly feeding the embedded characters to some RNN, we first extract N-grams using convolutional layers and feed the output features to a RNN. By feeding n-grams to the RNN, T2 encoder is able to better capture the long term dependency between characters of input sequences. Tacotron-2 is thus even capable of capturing sentence context to differentiate past from present forms of words. ("reads" vs "has read")
 
-From a mathematical point of view, consider we have an input sequence X from which we extract encoder outputs H:
+From a mathematical point of view, consider we have an input sequence <a href="https://www.codecogs.com/eqnedit.php?latex=X" target="_blank"><img src="https://latex.codecogs.com/gif.latex?X" title="X" /></a> from which we extract encoder outputs <a href="https://www.codecogs.com/eqnedit.php?latex=H" target="_blank"><img src="https://latex.codecogs.com/gif.latex?H" title="H" /></a>:
 
 <p align="center">
 <a href="https://www.codecogs.com/eqnedit.php?latex=X&space;=&space;(X_{1},...,X_{T_{x}}),&space;X_{i}&space;\in&space;\mathbb{R}^{K_{x}}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?X&space;=&space;(X_{1},...,X_{T_{x}}),&space;X_{i}&space;\in&space;\mathbb{R}^{K_{x}}" title="X = (X_{1},...,X_{T_{x}}), X_{i} \in \mathbb{R}^{K_{x}}" /></a>
@@ -42,7 +43,7 @@ From a mathematical point of view, consider we have an input sequence X from whi
 <a href="https://www.codecogs.com/eqnedit.php?latex=H&space;=&space;(H_{1},...,H_{T_{x}}),&space;H_{i}&space;\in&space;\mathbb{R}^{K_{x}}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?H&space;=&space;(H_{1},...,H_{T_{x}}),&space;H_{i}&space;\in&space;\mathbb{R}^{K_{x}}" title="H = (H_{1},...,H_{T_{x}}), H_{i} \in \mathbb{R}^{K_{x}}" /></a>
 </p>
 
-where <a href="https://www.codecogs.com/eqnedit.php?latex={K_{x}}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?{K_{x}}" title="{K_{x}}" /></a> is the vocabulary size of input tokens and <a href="https://www.codecogs.com/eqnedit.php?latex=T_{x}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?T_{x}" title="T_{x}" /></a> is the length of the input sequence.
+where <a href="https://www.codecogs.com/eqnedit.php?latex={K_{x}}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?{K_{x}}" title="{K_{x}}" /></a> is the vocabulary size (space of available tokens: characters + symbols) of input tokens and <a href="https://www.codecogs.com/eqnedit.php?latex=T_{x}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?T_{x}" title="T_{x}" /></a> is the length of the input sequence.
 
 We first compute the encoder convolutional features <a href="https://www.codecogs.com/eqnedit.php?latex=f_{e}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?f_{e}" title="f_{e}" /></a> by convolving **embedded** character inputs with the consecutive convolution filters <a href="https://www.codecogs.com/eqnedit.php?latex=F_{1}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?F_{1}" title="F_{1}" /></a>, <a href="https://www.codecogs.com/eqnedit.php?latex=F_{2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?F_{2}" title="F_{2}" /></a> and <a href="https://www.codecogs.com/eqnedit.php?latex=F_{3}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?F_{3}" title="F_{3}" /></a> and applying a **relu** non linearity at each convolutional layer. (<a href="https://www.codecogs.com/eqnedit.php?latex=\overline{E}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\overline{E}" title="\overline{E}" /></a> stands for embeddings).
 
@@ -50,7 +51,7 @@ We first compute the encoder convolutional features <a href="https://www.codecog
 <a href="https://www.codecogs.com/eqnedit.php?latex=f_{e,&space;i}&space;=&space;Relu(F_{3}&space;\ast&space;Relu(F_{2}&space;\ast&space;Relu(F_{1}&space;\ast&space;\overline{E}X)))" target="_blank"><img src="https://latex.codecogs.com/gif.latex?f_{e,&space;i}&space;=&space;Relu(F_{3}&space;\ast&space;Relu(F_{2}&space;\ast&space;Relu(F_{1}&space;\ast&space;\overline{E}X)))" title="f_{e, i} = Relu(F_{3} \ast Relu(F_{2} \ast Relu(F_{1} \ast \overline{E}X)))" /></a>
 </p>
 
-Next these features are fed to a bi-directional LSTM Cell to generate the hidden encoder outputs H:
+Next these features are fed to a bi-directional LSTM Cell to generate the hidden encoder outputs <a href="https://www.codecogs.com/eqnedit.php?latex=H" target="_blank"><img src="https://latex.codecogs.com/gif.latex?H" title="H" /></a>:
 
 <p align="center">
 <a href="https://www.codecogs.com/eqnedit.php?latex=H&space;=&space;EncoderRecurrency(f_{e})" target="_blank"><img src="https://latex.codecogs.com/gif.latex?H&space;=&space;EncoderRecurrency(f_{e})" title="H = EncoderRecurrency(f_{e})" /></a>
@@ -103,11 +104,14 @@ Mathematically speaking, LSTM Cells can be expressed as follows:
 
 In T2, once the encoder outputs (hidden states) are generated, we feed them to an **attention network** that consumes these hidden states to generate the **context vector**.
 
+In contrast to Tacotron-1 original encoder made of a **prenet+CBHG block**, T2 encoder can be thought of as a large scale **simplification ** of its predecessor. If we look closer, T2 encoder is typically an over-simplified CBHG block where we swap the convolution bank, projections and the highwaynet with a stack of 3 simple convolutions with relu activations. Experiments on switching T2 encoder with T1 encoder and vice-versa show very similar results which suggests that T2 encoder allows for the **same performance** capabilities with **less computation complexity**.
+
 
 ## **Attention Mechanism:**
 
 Let's start by discussing Attention in Encoder-Decoder architectures in general.
-When introduced by [Bahdanau et Al.(2015)](https://arxiv.org/pdf/1409.0473.pdf), attention was mainly explained as a direct link between encoder-decoder inputs and outputs. In other words, Attention is a mechanism meant to link decoder outputs to the encoder outputs. Since the output sequence is generate one output at a time, attention would allow the decoder to "attend" or "pay attention" to parts of the inputs that are most relevant for the present output. It's always easier to understand with diagrams, especially since the attention mechanism introduced by Bahdanau is very intuitive and easy to visualize:
+
+When introduced by [Bahdanau et Al.(2015)](https://arxiv.org/pdf/1409.0473.pdf), attention was mainly explained as a direct link between encoder-decoder inputs and outputs. In other words, Attention is a mechanism meant to link decoder outputs to the encoder outputs. Since the output sequence is generated one output at a time, attention would allow the decoder to "attend" or "pay attention" to parts of the inputs that are most relevant for the present output. It's always easier to understand with diagrams, especially since the attention mechanism introduced by Bahdanau is very intuitive and easy to visualize:
 
 <p align="center">
   <img src="https://image.ibb.co/dfQmx7/align.png"/>
@@ -166,7 +170,7 @@ The only difference between location-based attention and content-based attention
 
 where <a href="https://www.codecogs.com/eqnedit.php?latex=f_{i,j}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?f_{i,j}" title="f_{i,j}" /></a> are location features computed by convolving previous alignments <a href="https://www.codecogs.com/eqnedit.php?latex=\alpha_{i-1}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\alpha_{i-1}" title="\alpha_{i-1}" /></a> with convolution filters F (passing previous alignments through a convolutional layer). <a href="https://www.codecogs.com/eqnedit.php?latex=v{_{a}}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?v{_{a}}" title="v{_{a}}" /></a>, W, U and F are weights to be learned.
 
-The location-based attention doesn't care at all about the content of the input tokens but only care about their locations and the distances that exist between these tokens. With this limitation, one can expect it to be hard to correctly predict distances between consecutive phonemes and their corresponding input tokens with only the decoder hidden states as source of information. One can take the example of a silence in the middle of the output sequence due to an "," token in the input sequence. A location-based attention might ignore that silence or reduce it because it has no awareness of the content of the inputs.
+The location-based attention doesn't care at all about the content of the input tokens but only care about their locations and the distances that exist between these tokens. With this limitation, one can expect it to be hard to correctly predict distances between consecutive phonemes and their corresponding input tokens without the decoder hidden states as source of information. One can take the example of a silence in the middle of the output sequence due to an "," token in the input sequence. A location-based attention might skip that silence or reduce it because it has no awareness of the content of previous decoder steps, but only keeps track of where it looked before and the text information.
 
 #### [Hybrid attention](https://arxiv.org/pdf/1506.07503.pdf):
 
@@ -243,7 +247,7 @@ In this section, we cover the details of the Tacotron-2 decoder, explain how Att
 <img src="https://preview.ibb.co/i6dCn7/Tacotron_2_working_decoder.png"/>
 </p>
 
-A decoding step starts with feeding the previous output spectrogram frame (during synthesis) or the ground truth of the previous spectrogram frame (during training) to the Pre-Net layers. In the previous chart, **synthesize** specific actions are in **blue** while **training** specific actions are in **red**.
+A decoding step starts with feeding the previous output spectrogram frame (during synthesis) or the ground truth of the previous spectrogram frame (during training) to the Pre-Net layers. In the previous chart, **synthesis** specific actions are in **blue** while **training** specific actions are in **red**.
 
 The outputs of the prenet are then concatenated to the context vector computed in the previous decoding step, and the whole is fed as input to the RNN decoder. This is usually called **"input feeding"**. We will come back on that in a moment.
 
@@ -254,11 +258,16 @@ Finally, the newly computed context vector is concatenated to the decoder output
 Most of the upcoming explanation is inspired by [this tensorflow tutorial](https://github.com/tensorflow/nmt/#background-on-the-attention-mechanism) which also exists on the Tensorflow official website.
 As stated in the linked tutorial, there are many different attention variants. These variants depend on the form of the scoring function and the attention function, and on whether the previous state <a href="https://www.codecogs.com/eqnedit.php?latex=h_{i-1}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?h_{i-1}" title="h_{i-1}" /></a> is used instead of <a href="https://www.codecogs.com/eqnedit.php?latex=h_{i}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?h_{i}" title="h_{i}" /></a> in the scoring function as originally suggested in (Bahdanau et al., 2015). Empirically, we found that only certain choices matter. First, the basic form of attention, i.e., **direct connections** between target (output) and source (input), needs to be present. Second, it's important to **feed the attention (context) vector to the next timestep** (input feeding) to **inform the network** about past attention decisions as demonstrated in (Luong et al., 2015). Lastly, choices of the **scoring function** can often result in **different performance**.
 
-After having an in-depth look at [Tensorflow's attention_wrapper.py](https://github.com/tensorflow/tensorflow/blob/r1.7/tensorflow/contrib/seq2seq/python/ops/attention_wrapper.py) I chose to adopt a context vector computation "ala Luong" where the context vector is computed after the prediction of new hidden state <a href="https://www.codecogs.com/eqnedit.php?latex=s_{i}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?s_{i}" title="s_{i}" /></a> but before generating the output <a href="https://www.codecogs.com/eqnedit.php?latex=y_{i}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?y_{i}" title="y_{i}" /></a>. We also feed the previous context vector <a href="https://www.codecogs.com/eqnedit.php?latex=c_{i-1}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?c_{i-1}" title="c_{i-1}" /></a> to the decoder when computing the new hidden states to ensure the model knows which attention it attributes at the last decoding step. This is called the "input feeding" process.
+After having an in-depth look at [Tensorflow's attention_wrapper.py](https://github.com/tensorflow/tensorflow/blob/r1.7/tensorflow/contrib/seq2seq/python/ops/attention_wrapper.py) I chose to adopt a context vector computation "ala Luong" where the context vector is computed after the prediction of new hidden state <a href="https://www.codecogs.com/eqnedit.php?latex=s_{i}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?s_{i}" title="s_{i}" /></a> but before generating the output <a href="https://www.codecogs.com/eqnedit.php?latex=y_{i}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?y_{i}" title="y_{i}" /></a>. We also feed the previous context vector <a href="https://www.codecogs.com/eqnedit.php?latex=c_{i-1}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?c_{i-1}" title="c_{i-1}" /></a> to the decoder when computing the new hidden states to ensure the model knows which attention it attributed at the last decoding step. This is called the "input feeding" process.
 
-Projection layers are common in decoders to project RNN hidden states to **output space**. As for the prenet, T2 paper authors mentioned that the prenet as **information bottleneck** was essential for learning attention. the "information bottleneck" may seem a little odd or unclear, we cover that in-depth in the [Data Preprocessing page](https://github.com/Rayhane-mamah/Tacotron-2/wiki/Data-Preprocessing).
+Projection layers are common in decoders to project RNN hidden states to **output space**. As for the prenet, T2 paper authors mentioned that the prenet as **information bottleneck** was essential for learning attention. the "information bottleneck" term refers to the idea of transferring back the previous mel-spectrogram frame to a hidden representation level that can be interpreted by the decoder-RNN. Think about this as having two distinct representation spaces where one of them is the frequencies space used in the mel-spectrograms. The other is an abstract space that holds the network vision of these mel frames. The prenet holds the purpose of translating back the frames from frequency space to the hidden abstract space so that the RNN is able to predict the next frames. 
 
-A side information to keep in mind: In our implementation, we support the use of a **reduction factor** that typically allows the decoder to predict **r** (reduction factor) Mel spectrogram frames in one decoding step. This proved to speed up computation and reduce memory usage. We also experienced better alignments using a reduction factor than without it. For these reasons we chose to keep using a reduction factor.
+A side information to keep in mind: In our implementation, we support the use of a **reduction factor** that typically allows the decoder to predict **r** (reduction factor) Mel spectrogram frames in one decoding step. This proved to speed up computation and reduce memory usage. T2 paper states using r=1, we also experimented with higher reduction factors and we drew the following conclusions:
+- Aside from speeding up computation (train/test times) and reducing memory usage, r=2 or r=3 allow for better alignments as they enable each decoding step to approximately model larger portions of a phoneme (75~100ms) allowing for more certain link between frames and text.
+- Acoustic quality (voice clarity) however, when using Griffin-Lim, proved to work better with r=1. This is due to the fact that generated spectrograms with r=1 tend to have more high frequency details than those with higher reduction factors.
+- For WaveNet purposes, as long as training is made in GTA mode, r=1, r=2 or r=3 makes no difference whatsoever on acoustic quality.
+- Reduction factor does not necessarily impact prosody quality much, but we did notice that r=1 has a slightly less flat speech than with others.
+- For final pretrained models we provide, we use r=1 to ensure that both our GL and WaveNet T2 models have a decent acoustic and prosody quality.
 
 So, from a mathematical point of view, the i-th decoder step can be seen as the following series of equations:
 
@@ -282,7 +291,7 @@ So, from a mathematical point of view, the i-th decoder step can be seen as the 
 
 ## **Post-Net:**
 
-Last but not least, once the decoder is done decoding, the predicted Mel spectrogram is passed through a stack of convolutional layers with tanh non linearities to improve the overall output quality. This is probably due to the ability of convolutional layers to capture features in images or sequences. These convolutions are followed by a final linear projection layer to the output space.
+Last but not least, once the decoder is done decoding, the predicted Mel spectrogram is passed through a stack of convolutional layers with tanh non linearities to improve the overall output quality. This is probably due to the ability of convolutional layers to capture features in images or sequences especially that they see both past and future context in already decoded spectrograms. These convolutions are followed by a final linear projection layer to the output space.
 
 Mathematically, the Post-Net output, called **"residual"**, can be computed with:
 
@@ -304,6 +313,16 @@ Finally, to get the **final features** of the **Spectrogram prediction network**
 <a href="https://www.codecogs.com/eqnedit.php?latex=y_{final}&space;=&space;y&space;&plus;&space;y_{r}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?y_{final}&space;=&space;y&space;&plus;&space;y_{r}" title="y_{final} = y + y_{r}" /></a>
 </p>
 
+## **Post-Processor-Net:** (Optional)
+
+Optionally, we add another post processing network used to predict linear scale spectrograms from their respective mel spectrograms.
+
+This small network is simply a CBHG block like the ones used in [Tacotron-1](https://arxiv.org/pdf/1703.10135.pdf) followed by a linear projection layer.
+
+<p align="center">
+<a href="https://www.codecogs.com/eqnedit.php?latex=y_{final\_lin}&space;=&space;W_{post\_proc}&space;CBHG(y_{final})&space;&plus;&space;b_{post\_proc}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?y_{final\_lin}&space;=&space;W_{post\_proc}&space;CBHG(y_{final})&space;&plus;&space;b_{post\_proc}" title="y_{final\_lin} = W_{post\_proc} CBHG(y_{final}) + b_{post\_proc}" /></a>
+</p>
+
 ## **Training:**
 
 In order to train the model, we use the summed mean squared error (MSE) from before and after the post-net to aid convergence. i.e: We minimize the following loss:
@@ -314,17 +333,36 @@ In order to train the model, we use the summed mean squared error (MSE) from bef
 
 where n is the number of samples in the batch.
 
-We also apply an L2 regularization with a weight of <a href="https://www.codecogs.com/eqnedit.php?latex=10^{-6}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?10^{-6}" title="10^{-6}" /></a> which makes the final loss function:
+Optionally, if we choose to make linear spectrogram predictions, we define the linear loss base on the first norm:
+
+<p align="center">
+<a href="https://www.codecogs.com/eqnedit.php?latex=l1&space;=&space;\frac{1}{n}&space;\sum_{i=1}^{n}&space;\left&space;|&space;y_{real,&space;i}&space;-&space;y_{final\_lin,&space;i}&space;\right&space;|" target="_blank"><img src="https://latex.codecogs.com/gif.latex?l1&space;=&space;\frac{1}{n}&space;\sum_{i=1}^{n}&space;\left&space;|&space;y_{real,&space;i}&space;-&space;y_{final\_lin,&space;i}&space;\right&space;|" title="l1 = \frac{1}{n} \sum_{i=1}^{n} \left | y_{real, i} - y_{final\_lin, i} \right |" /></a>
+</p>
+
+We thus define our **linear loss** as:
+
+<p align="center">
+<a href="https://www.codecogs.com/eqnedit.php?latex=lin\_loss&space;=&space;\frac{1}{2}&space;l1&space;&plus;&space;\frac{1}{2}&space;l1_{low\_freq}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?lin\_loss&space;=&space;\frac{1}{2}&space;l1&space;&plus;&space;\frac{1}{2}&space;l1_{low\_freq}" title="lin\_loss = \frac{1}{2} l1 + \frac{1}{2} l1_{low\_freq}" /></a>
+</p>
+
+where <a href="https://www.codecogs.com/eqnedit.php?latex=l1_{low\_freq}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?l1_{low\_freq}" title="l1_{low\_freq}" /></a> is the same first norm but that only computes loss of low frequency components of the spectrogram. The **linear loss** **encourages **the model into optimizing ** low frequency** parts of the spectrogram prior to optimizing high frequency information reconstruction as low frequencies hold more speech information than high frequencies.
+
+We also apply an L2 regularization with a weight of <a href="https://www.codecogs.com/eqnedit.php?latex=\lambda" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\lambda" title="\lambda" /></a> which makes the final loss function:
 
 <p align="center">
 <a href="https://www.codecogs.com/eqnedit.php?latex=loss&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}&space;&plus;&space;\lambda&space;\sum_{j=1}^{p}w_{j}^2" target="_blank"><img src="https://latex.codecogs.com/gif.latex?loss&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}&space;&plus;&space;\lambda&space;\sum_{j=1}^{p}w_{j}^2" title="loss = \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{i})^{2} + \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{final, i})^{2} + \lambda \sum_{j=1}^{p}w_{j}^2" /></a>
 </p>
 
+or optionally (when predicting linear spectrograms as well):
+
+<p align="center">
+<a href="https://www.codecogs.com/eqnedit.php?latex={\centering&space;loss&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}&space;&plus;&space;\frac{1}{n}&space;\sum_{i=1}^{n}\left&space;|&space;y_{real,&space;i}&space;-&space;y_{final\_lin,&space;i}&space;\right&space;|&space;&plus;&space;\frac{1}{n}&space;\sum_{i=1}^{n}\left&space;|&space;y_{real\_low,&space;i}&space;-&space;y_{final\_lin\_low,&space;i}&space;\right&space;|&space;&plus;&space;\lambda&space;\sum_{j=1}^{p}w_{j}^2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?{\centering&space;loss&space;=&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{i})^{2}&space;&plus;&space;\frac{1}{n}\sum_{i=1}^{n}(y_{real,&space;i}&space;-&space;y_{final,&space;i})^{2}&space;&plus;&space;\frac{1}{n}&space;\sum_{i=1}^{n}\left&space;|&space;y_{real,&space;i}&space;-&space;y_{final\_lin,&space;i}&space;\right&space;|&space;&plus;&space;\frac{1}{n}&space;\sum_{i=1}^{n}\left&space;|&space;y_{real\_low,&space;i}&space;-&space;y_{final\_lin\_low,&space;i}&space;\right&space;|&space;&plus;&space;\lambda&space;\sum_{j=1}^{p}w_{j}^2}" title="{\centering loss = \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{i})^{2} + \frac{1}{n}\sum_{i=1}^{n}(y_{real, i} - y_{final, i})^{2} + \frac{1}{n} \sum_{i=1}^{n}\left | y_{real, i} - y_{final\_lin, i} \right | + \frac{1}{n} \sum_{i=1}^{n}\left | y_{real\_low, i} - y_{final\_lin\_low, i} \right | + \lambda \sum_{j=1}^{p}w_{j}^2}" /></a>
+</p>
+
 where <a href="https://www.codecogs.com/eqnedit.php?latex=\lambda" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\lambda" title="\lambda" /></a> is the regularization weight and p is the total number of weights in the network (filters are considered weights). Note that we don't regularize biases.
 
-We minimize this loss using the [Adam optimizer](https://www.tensorflow.org/api_docs/python/tf/train/AdamOptimizer) to update the network parameters with the same training hyper-parameters described in the [T2 paper](https://arxiv.org/pdf/1712.05884.pdf).
+We minimize this loss using the [Adam optimizer](https://www.tensorflow.org/api_docs/python/tf/train/AdamOptimizer) to update the network parameters with the same training hyper-parameters described in our [hparams file](https://github.com/Rayhane-mamah/Tacotron-2/blob/master/hparams.py).
 
-Information about the data distribution can be found in the [data preprocessing page](https://github.com/Rayhane-mamah/Tacotron-2/wiki/Data-Preprocessing).
 
 ## **References and resources:**
 - [Tensorflow Tutorial](https://github.com/tensorflow/nmt/#background-on-the-attention-mechanism)
@@ -335,4 +373,4 @@ Information about the data distribution can be found in the [data preprocessing 
 - [Hybrid attention paper](https://arxiv.org/pdf/1506.07503.pdf)
 - [Tacotron-2 revised paper](https://arxiv.org/pdf/1712.05884.pdf)
 
-### Thank you for reading until the end. If you have any suggestions or questions, I am always at your disposal.
+### Thank you for reading until the end. If you have any suggestions or questions, I am always at your disposal. Also feel free to check out the other wikis of this repository!
